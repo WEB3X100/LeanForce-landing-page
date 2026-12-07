@@ -89,25 +89,31 @@ export function contactMain(original) {
       '<div class="contact-info-item"><div class="contact-info-label">Location</div><a class="contact-info-value" href="https://www.google.com/maps/search/?api=1&amp;query=Dallas%2C+Texas" target="_blank" rel="noopener noreferrer">Dallas, Texas</a><div class="contact-info-sub">View on Google Maps <span aria-hidden="true">→</span></div></div>')
     .replace(/Calgary HQ/g, 'Dallas, Texas')
     .replace(/Calgary office, serving clients Canada-wide\./g, 'Based in Dallas, Texas.')
-    .replace(/ tooldescription="[^"]*"/g, '')
+    .replace(/<label class="contact-consent">[\s\S]*?<\/label>/, '')
+    .replace(/<div class="contact-turnstile"[^>]*><\/div>/, '')
+    .replace(/ tool(?:name|description|paramdescription)="[^"]*"/g, '')
     .replace(/<form class="contact-form" noValidate=""/, '<form class="contact-form"');
 }
 
 export function bookMain(original, booking, phone) {
+  const requestLink = '/contact/?intent=discovery-call#contact-form';
+  const phoneLink = 'tel:' + phone.replace(/[^+\d]/g, '');
+  const primaryLabel = booking ? 'Choose a time' : 'Request a discovery call';
   let main = capturedMain(original)
     .replace(/Free 30.minute consultation(?:<!--\s*-->|\s)*[·•](?:<!--\s*-->|\s)*No obligation/i, 'Free 30-minute consultation')
     .replace(/<span class="book-host">[\s\S]*?<\/span>/, '<span class="lf-book-logo"><img src="/brand/lf-symbol-white.png" alt="LeanForceAI" width="50" height="50"></span>')
     .replace(/<section class="section section-quotes"[^>]*>[\s\S]*?<\/section>/, '')
     .replace(/<button[^>]*class="book-embed book-embed-facade"[^>]*>[\s\S]*?<\/button>/,
-      booking ? '<a class="book-embed book-embed-facade" href="' + escapeHtml(booking) + '"><span class="book-embed-facade-title">Open booking calendar</span><span class="book-embed-facade-sub">Pick a 30-minute slot</span></a>'
-        : '<a class="book-embed book-embed-facade" href="tel:' + phone.replace(/[^+\d]/g, '') + '"><span class="book-embed-facade-title">Call to book</span><span class="book-embed-facade-sub">30-minute automation discovery call</span></a>')
+      '<div class="lf-book-actions"><div><h2>Automation discovery call</h2><p>30 minutes to discuss your workflow and plan a next step.</p></div>' +
+      '<div class="lf-book-buttons"><a class="btn btn-dark" href="' + escapeHtml(booking || requestLink) + '">' + primaryLabel + ' <span aria-hidden="true">→</span></a>' +
+      '<a class="btn btn-ghost" href="' + phoneLink + '">Call ' + escapeHtml(phone) + '</a></div></div>')
     .replace(/<a\b[^>]*href="https:\/\/api\.leadconnectorhq\.com[^"]*"[^>]*>[\s\S]*?<\/a>/g,
-      booking ? '<a href="' + escapeHtml(booking) + '">booking page directly</a>' : '<a href="/contact/#contact-form">contact form</a>')
+      booking ? '<a href="' + escapeHtml(booking) + '">booking page directly</a>' : '<a href="' + requestLink + '">discovery call request form</a>')
     .replace(/\bDo you work outside Calgary\?/g, 'Do you work outside Dallas?')
     .replace(/based in Calgary/g, 'based in Dallas, Texas')
     .replace(/About 30% of calls turn into projects\.[^<]*/g, 'We use the call to identify a practical next step.');
   if (!booking) {
-    main = main.replace('Pick a time below.', '<a href="tel:' + phone.replace(/[^+\d]/g, '') + '">Call</a> or <a href="/contact/#contact-form">contact us</a> to arrange a time.')
+    main = main.replace('Pick a time below.', '<a href="' + phoneLink + '">Call</a> or <a href="' + requestLink + '">request a discovery call</a> to arrange a time.')
       .replace('Calendar not loading? Open our', 'To arrange a time, use our')
       .replace('Use the calendar to choose a 30-minute slot that works for you.', 'Contact us to arrange a 30-minute slot that works for you.');
   }

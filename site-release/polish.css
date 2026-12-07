@@ -85,6 +85,10 @@ html.dark #nav-toggle:checked ~ .site-header--over-hero .brand .lf-wordmark--whi
 .lf-rotation-toggle svg { width: 14px; height: 14px; fill: currentColor; }
 .lf-rotation-toggle:focus-visible { outline: 2px solid var(--lf-lime); }
 .lf-preview-note { margin-block: 12px; }
+.lf-book-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; padding: clamp(1.25rem, 4vw, 2.75rem); border: 1px solid currentColor; border-radius: 1rem; }
+.lf-book-actions h2 { margin: 0 0 .35rem; }
+.lf-book-actions p { margin: 0; }
+.lf-book-buttons { display: flex; flex-wrap: wrap; gap: .75rem; }
 @media (prefers-reduced-motion: reduce) {
   .lf-rotation-toggle { display: none; }
 }

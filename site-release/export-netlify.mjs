@@ -7,6 +7,7 @@ const publishDir = fileURLToPath(new URL('./dist', import.meta.url));
 const manifest = JSON.parse(await readFile(new URL('./snapshot/index.json', import.meta.url), 'utf8'));
 process.env.LEANFORCE_SITE_MODE = process.env.CONTEXT && process.env.CONTEXT !== 'production' ? 'preview' : 'production';
 process.env.LEANFORCE_INQUIRY_ENDPOINT = '';
+process.env.LEANFORCE_NETLIFY_FORMS = process.env.LEANFORCE_SITE_MODE === 'production' ? '1' : '';
 process.env.PORT = '0';
 const { browserPolicy, publicAssets, server } = await import('./preview.mjs');
 
@@ -36,6 +37,13 @@ try {
     }));
   }
   await writeFile(resolve(publishDir, '_headers'), '/*\n  Content-Security-Policy: ' + browserPolicy + '\n  X-Content-Type-Options: nosniff\n');
+  if (process.env.LEANFORCE_NETLIFY_FORMS) {
+    await writeFile(resolve(publishDir, 'inquiry-form.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Inquiry form | LeanForceAI</title><a href="/contact/">Contact LeanForceAI</a>
+<form name="leanforce-inquiry" method="post" data-netlify="true" netlify-honeypot="bot-field" hidden>
+<input type="hidden" name="form-name" value="leanforce-inquiry"><input name="bot-field">
+<input name="name"><input name="email" type="email"><input name="company"><input name="phone" type="tel">
+<input name="topic"><textarea name="message"></textarea></form></html>`);
+  }
   console.log('Exported ' + paths.length + ' pages and assets to ' + publishDir);
 } finally {
   server.close();

@@ -260,6 +260,8 @@
     }
   }
 
+  const discoveryRequest = path === '/contact/' && new URLSearchParams(location.search).get('intent') === 'discovery-call';
+
   function forms() {
     for (const form of document.querySelectorAll('.cta-form, .contact-form')) {
       if (form.querySelector('.lf-preview-note')) continue;
@@ -268,16 +270,18 @@
       const button = form.querySelector('button[type=submit]');
       if (!button) continue;
       note.innerHTML = profile.inquiry
-        ? 'By sending, you agree that LeanForceAI can use these details to respond. <a href="/privacy/">Privacy notice</a>.'
-        : 'Email or call us to start a conversation.';
+        ? 'We use these details to reply to your request. <a href="/privacy/">Privacy notice</a>.'
+        : 'This preview does not send messages.';
       button.before(note);
-      if (!profile.inquiry) {
-        const email = document.createElement('a');
-        email.href = 'mailto:' + profile.email;
-        email.className = button.className;
-        email.textContent = 'Email LeanForceAI →';
-        button.replaceWith(email);
-        for (const field of form.elements) field.disabled = true;
+      if (profile.inquiry === 'netlify') {
+        const trap = document.createElement('p');
+        trap.hidden = true;
+        trap.innerHTML = '<label>Leave this field blank <input name="bot-field" autocomplete="off" tabindex="-1"></label>';
+        form.append(trap);
+      }
+      if (discoveryRequest && form.matches('.contact-form')) {
+        const topic = form.elements.namedItem('topic');
+        if (topic instanceof HTMLSelectElement) topic.prepend(new Option('Discovery call', 'Discovery call', true, true));
       }
     }
   }
@@ -409,7 +413,7 @@
     location.assign(url.href);
   }, true);
 
-  document.addEventListener('submit', async event => {
+  window.addEventListener('submit', async event => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.matches('.cta-form, .contact-form')) return;
     event.preventDefault();
@@ -427,12 +431,26 @@
     if (button?.disabled) return;
     if (button) button.disabled = true;
     try {
-      const response = await fetch('/api/leanforce-inquiry', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(new FormData(form)) });
+      const fields = Object.fromEntries(new FormData(form));
+      const data = new URLSearchParams();
+      for (const field of ['name', 'email', 'company', 'phone', 'topic', 'message', 'bot-field']) {
+        if (typeof fields[field] === 'string') data.set(field, fields[field].trim());
+      }
+      if (!data.get('name') || !data.get('message')) {
+        copy(notice, 'Enter your name and a brief message.');
+        return;
+      }
+      const netlify = profile.inquiry === 'netlify';
+      if (netlify) data.set('form-name', 'leanforce-inquiry');
+      const response = await fetch(netlify ? '/inquiry-form.html' : '/api/leanforce-inquiry', {
+        method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: data, signal: AbortSignal.timeout(15000),
+      });
       if (!response.ok) throw new Error('Inquiry failed');
-      copy(notice, 'Thank you. Your inquiry was sent.');
+      copy(notice, discoveryRequest ? 'Thanks. We received your discovery call request and will follow up to arrange a time.' : 'Thanks. We received your message.');
       form.reset();
     } catch {
-      copy(notice, 'Your inquiry could not be sent. Please try again.');
+      copy(notice, 'Your message could not be sent. Try again or contact ' + profile.email + '.');
     } finally {
       if (button) button.disabled = false;
     }

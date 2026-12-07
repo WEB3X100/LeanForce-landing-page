@@ -9,7 +9,7 @@ export const profile = {
   phone: /^\+?[\d ().-]{7,24}$/.test(process.env.LEANFORCE_PHONE ?? '') ? process.env.LEANFORCE_PHONE : '+1 (469) 400-6863',
   email: /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(process.env.LEANFORCE_EMAIL ?? '') ? process.env.LEANFORCE_EMAIL : 'automation@leanforceai.com',
   booking: httpsUrl(process.env.LEANFORCE_BOOKING_URL),
-  inquiry: Boolean(inquiryEndpoint),
+  inquiry: process.env.LEANFORCE_NETLIFY_FORMS === '1' ? 'netlify' : inquiryEndpoint ? 'proxy' : null,
   socials: {
     linkedin: httpsUrl(process.env.LEANFORCE_LINKEDIN_URL),
     instagram: httpsUrl(process.env.LEANFORCE_INSTAGRAM_URL),
@@ -43,7 +43,7 @@ function safeMain(path, routes, original) {
   if (path === '/reviews/') return header('Client reviews.', 'Verified LeanForceAI reviews will appear here as they become available.', 'Reviews');
   if (path === '/privacy/') return header('Privacy notice.', 'How the inquiry and booking features handle information.', 'Privacy') +
     section('<div class="legal-section"><h2>Inquiries</h2><p>' + (profile.inquiry
-      ? 'The inquiry form sends your contact information and message to LeanForceAI’s inquiry service to respond to your request. Please leave sensitive material out of the form.'
+      ? 'We use the contact details and message you submit to respond or arrange a call. On our public site, Netlify Forms processes and stores that information on our behalf. Please leave sensitive material out of the form.'
       : 'If you email LeanForceAI, we use the information you choose to share to respond to your inquiry.') + '</p><h2>Booking</h2><p>' + (profile.booking
       ? 'Selecting the booking link opens a separate calendar service. That service collects the details you enter to schedule the appointment. Check its privacy notice when you book.'
       : 'You can call or email LeanForceAI to arrange a discovery call.') + '</p>' + (profile.email ? '<a href="mailto:' + escapeHtml(profile.email) + '">Contact LeanForceAI about privacy</a>' : '') + '</div>');
