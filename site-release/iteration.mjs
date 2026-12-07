@@ -104,7 +104,7 @@ export function bookMain(original, booking, phone) {
     .replace(/<span class="book-host">[\s\S]*?<\/span>/, '<span class="lf-book-logo"><img src="/brand/lf-symbol-white.png" alt="LeanForceAI" width="50" height="50"></span>')
     .replace(/<section class="section section-quotes"[^>]*>[\s\S]*?<\/section>/, '')
     .replace(/<button[^>]*class="book-embed book-embed-facade"[^>]*>[\s\S]*?<\/button>/,
-      '<div class="lf-book-actions"><div><h2>Automation discovery call</h2><p>30 minutes to discuss your workflow and plan a next step.</p></div>' +
+      '<div class="lf-book-actions" id="discovery-booking"><div><h2>Automation discovery call</h2><p>30 minutes to discuss your workflow and plan a next step.</p></div>' +
       '<div class="lf-book-buttons"><a class="btn btn-dark" href="' + escapeHtml(booking || requestLink) + '">' + primaryLabel + ' <span aria-hidden="true">→</span></a>' +
       '<a class="btn btn-ghost" href="' + phoneLink + '">Call ' + escapeHtml(phone) + '</a></div></div>')
     .replace(/<a\b[^>]*href="https:\/\/api\.leadconnectorhq\.com[^"]*"[^>]*>[\s\S]*?<\/a>/g,
@@ -112,7 +112,14 @@ export function bookMain(original, booking, phone) {
     .replace(/\bDo you work outside Calgary\?/g, 'Do you work outside Dallas?')
     .replace(/based in Calgary/g, 'based in Dallas, Texas')
     .replace(/About 30% of calls turn into projects\.[^<]*/g, 'We use the call to identify a practical next step.');
-  if (!booking) {
+  if (booking) {
+    main = main.replace('Pick a time below.', '<a href="#discovery-booking">Choose a time</a> in our booking calendar.')
+      .replace('Mon to Fri, MST', 'Mon to Fri, 9 a.m.–5 p.m. Toronto time')
+      .replace('Google Meet (link by email)', 'Google Meet link after booking')
+      .replace('Use the calendar to choose a 30-minute slot that works for you. Mountain Time, evenings available.', 'Choose a 30-minute slot up to 60 days ahead. Book at least 4 hours in advance.')
+      .replace(/<strong>After selecting a time<\/strong>[\s\S]*?(?=<\/span><\/p>)/, '<strong>After you book</strong>, Google Calendar will send a confirmation with your Google Meet link.')
+      .replace(/<strong>Calendar not loading\?<\/strong>\s*Open our/, '<strong>Need help booking?</strong> Visit the');
+  } else {
     main = main.replace('Pick a time below.', '<a href="' + phoneLink + '">Call</a> or <a href="' + requestLink + '">request a discovery call</a> to arrange a time.')
       .replace(/<strong>After selecting a time<\/strong>[\s\S]*?(?=<\/span><\/p>)/, '<strong>Before the call</strong>, share what you want to automate so we can come prepared.')
       .replace(/<strong>Calendar not loading\?<\/strong>\s*Open our/, '<strong>Prefer another way to reach us?</strong> Use our')

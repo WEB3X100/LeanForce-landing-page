@@ -1,5 +1,6 @@
 export const brandName = 'LeanForceAI';
 export const canonicalOrigin = 'https://leanforceai.com';
+export const bookingCalendarUrl = 'https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ2PWvNjJ9dyKhzxT_A1vPWlhfV2sGnltWHas2EsOPHSZO6L70yGVPjqqF3tOuYIlswWKutMaHV9';
 
 export function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));

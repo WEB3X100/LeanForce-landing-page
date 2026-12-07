@@ -1,6 +1,6 @@
 import { industryWorkflows } from './industry-workflows.mjs';
 import { aboutMain, bookMain, cleanLinks, contactMain, erpCompanies, erpExpertise, erpIntro, focusIndustries, industriesMain, neutralizeRetiredLinks } from './iteration.mjs';
-import { area, approvedForIndex, brandName, canonicalOrigin, escapeHtml, heading, httpsUrl, isCity } from './brand-config.mjs';
+import { area, approvedForIndex, bookingCalendarUrl, brandName, canonicalOrigin, escapeHtml, heading, httpsUrl, isCity } from './brand-config.mjs';
 
 const production = process.env.LEANFORCE_SITE_MODE === 'production';
 export const inquiryEndpoint = production ? httpsUrl(process.env.LEANFORCE_INQUIRY_ENDPOINT) : '';
@@ -8,7 +8,7 @@ export const profile = {
   erpCompanies, erpExpertise, erpIntro, focusIndustries, industryWorkflows,
   phone: /^\+?[\d ().-]{7,24}$/.test(process.env.LEANFORCE_PHONE ?? '') ? process.env.LEANFORCE_PHONE : '+1 (469) 400-6863',
   email: /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(process.env.LEANFORCE_EMAIL ?? '') ? process.env.LEANFORCE_EMAIL : 'automation@leanforceai.com',
-  booking: httpsUrl(process.env.LEANFORCE_BOOKING_URL),
+  booking: httpsUrl(process.env.LEANFORCE_BOOKING_URL) || bookingCalendarUrl,
   inquiry: process.env.LEANFORCE_NETLIFY_FORMS === '1' ? 'netlify' : inquiryEndpoint ? 'proxy' : null,
   socials: {
     linkedin: httpsUrl(process.env.LEANFORCE_LINKEDIN_URL),
