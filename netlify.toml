@@ -1,0 +1,7 @@
+[build]
+  base = "site-release"
+  command = "node export-netlify.mjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
