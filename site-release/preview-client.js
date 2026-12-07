@@ -262,6 +262,11 @@
 
   const discoveryRequest = path === '/contact/' && new URLSearchParams(location.search).get('intent') === 'discovery-call';
 
+  // The captured CTA's React focus handler loads its old CAPTCHA. Netlify handles spam checks for these forms.
+  window.addEventListener('focusin', event => {
+    if (event.target instanceof HTMLElement && event.target.closest('.cta-form')) event.stopPropagation();
+  }, true);
+
   function forms() {
     for (const form of document.querySelectorAll('.cta-form, .contact-form')) {
       if (form.querySelector('.lf-preview-note')) continue;

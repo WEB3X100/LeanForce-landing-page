@@ -114,7 +114,8 @@ export function bookMain(original, booking, phone) {
     .replace(/About 30% of calls turn into projects\.[^<]*/g, 'We use the call to identify a practical next step.');
   if (!booking) {
     main = main.replace('Pick a time below.', '<a href="' + phoneLink + '">Call</a> or <a href="' + requestLink + '">request a discovery call</a> to arrange a time.')
-      .replace('Calendar not loading? Open our', 'To arrange a time, use our')
+      .replace(/<strong>After selecting a time<\/strong>[\s\S]*?(?=<\/span><\/p>)/, '<strong>Before the call</strong>, share what you want to automate so we can come prepared.')
+      .replace(/<strong>Calendar not loading\?<\/strong>\s*Open our/, '<strong>Prefer another way to reach us?</strong> Use our')
       .replace('Use the calendar to choose a 30-minute slot that works for you.', 'Contact us to arrange a 30-minute slot that works for you.');
   }
   return main;
