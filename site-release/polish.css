@@ -353,6 +353,30 @@ main .ldv-numbers-band::after {
 
 main .ldv-numbers h2 em { color: var(--lf-accent-on-dark) !important; }
 
+/* Financial Services integrations: LeanForceAI gradient treatment. */
+main .loc-tech {
+  background:
+    radial-gradient(
+      ellipse at 76% 125%,
+      #4b878b 0%,
+      #265a60 25%,
+      transparent 63%
+    ),
+    linear-gradient(
+      112deg,
+      #0a1e22 0%,
+      #102c32 50%,
+      #174048 100%
+    );
+  color: #fff;
+}
+
+main .loc-tech .section-title,
+main .loc-tech .section-sub,
+main .loc-tech .kicker { color: #fff; }
+main .loc-tech .section-title em { color: var(--lf-accent-on-dark) !important; }
+main .loc-tech .loc-integration { border-color: rgb(255 255 255 / 22%); }
+
 .ldv-hero-team:not(.lf-delivery-card) { visibility: hidden; }
 
 main .ldv-hero-viz.lf-delivery-card {
