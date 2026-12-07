@@ -341,22 +341,17 @@
   }
 
   function refreshMetadata() {
-    if (!profile.schema || document.head.querySelector('[data-lf-schema]')) return;
+    if (!profile.schema) return;
     const canonical = document.head.querySelector('link[rel="canonical"]');
     if (canonical) canonical.href = profile.canonical;
-    const sharing = {
-      'og:title': profile.title,
-      'og:site_name': 'LeanForceAI',
-      'og:description': profile.siteDescription,
-      'og:url': profile.canonical,
-      'og:image': 'https://leanforceai.com/brand/toronto-cn-tower-hero.webp',
-    };
-    for (const [name, value] of Object.entries(sharing)) {
-      const meta = document.head.querySelector('meta[property="' + name + '"]') ?? document.createElement('meta');
-      meta.setAttribute('property', name);
-      meta.content = value;
+    for (const [name, value] of Object.entries(profile.sharing)) {
+      const attribute = name.startsWith('og:') ? 'property' : 'name';
+      const meta = document.head.querySelector('meta[' + attribute + '="' + name + '"]') ?? document.createElement('meta');
+      if (!meta.hasAttribute(attribute)) meta.setAttribute(attribute, name);
+      if (meta.content !== value) meta.content = value;
       if (!meta.parentNode) document.head.append(meta);
     }
+    if (document.head.querySelector('[data-lf-schema]')) return;
     const schema = document.createElement('script');
     schema.type = 'application/ld+json';
     schema.dataset.lfSchema = '';

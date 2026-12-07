@@ -17,7 +17,19 @@ export const profile = {
 };
 const arrow = '<span aria-hidden="true">→</span>';
 const siteDescription = 'LeanForceAI designs human-centered AI and business automation workflows.';
+const socialImage = canonicalOrigin + '/brand/leanforceai-share.jpg';
+const socialImageAlt = 'Toronto skyline and CN Tower at dusk';
 const contactHref = '/contact/#contact-form';
+
+function setPageMetadata(markup, metadata) {
+  return markup.replace(/(<head\b[^>]*>)([\s\S]*?)(<\/head>)/i, (_, start, head, end) => {
+    const remaining = head
+      .replace(/<title>[^]*?<\/title>|<meta\b[^>]*(?:name|property)=["'](?:description|creator|publisher|og:[^"']+|twitter:[^"']+)["'][^>]*>|<link\b[^>]*rel=["'](?:canonical|image_src)["'][^>]*>/gi, '')
+      .replace(/<link\b[^>]*https?:\/\/(?:www\.)?theautomators\.ai(?=[/:?#"'])[^>]*>/gi, '');
+    const charset = remaining.match(/^\s*<meta\b[^>]*charset=[^>]*>/i)?.[0] ?? '';
+    return start + charset + metadata + remaining.slice(charset.length) + end;
+  });
+}
 
 export function robots(path, ok = true) {
   return production && ok && approvedForIndex(path) ? '' : 'noindex, nofollow';
@@ -88,25 +100,42 @@ export function render(original, path, status, routes) {
     '/apple-touch-icon.png': '/brand/lf-favicon.png',
   };
   const canonical = canonicalOrigin + path;
+  const sharing = {
+    'og:type': 'website',
+    'og:title': title,
+    'og:description': siteDescription,
+    'og:url': canonical,
+    'og:site_name': brandName,
+    'og:image': socialImage,
+    'og:image:type': 'image/jpeg',
+    'og:image:width': '1200',
+    'og:image:height': '630',
+    'og:image:alt': socialImageAlt,
+    'twitter:card': 'summary_large_image',
+    'twitter:title': title,
+    'twitter:description': siteDescription,
+    'twitter:image': socialImage,
+    'twitter:image:alt': socialImageAlt,
+  };
+  const metadata = `<title>${escapedTitle}</title><meta name="description" content="${escapeHtml(siteDescription)}"><meta name="creator" content="${brandName}"><meta name="publisher" content="${brandName}"><link rel="canonical" href="${escapeHtml(canonical)}">` +
+    Object.entries(sharing).map(([key, value]) => `<meta ${key.startsWith('og:') ? 'property' : 'name'}="${key}" content="${escapeHtml(value)}">`).join('');
   const tag = robots(path, status === 200);
   const schema = JSON.stringify({'@context':'https://schema.org','@type':'Organization',name:brandName,url:canonicalOrigin,logo:canonicalOrigin+'/brand/lf-wordmark-dark.png', ...(profile.email && {email:profile.email}), ...(profile.phone && {telephone:profile.phone})});
   if (useCapturedRuntime) {
-    const config = JSON.stringify({...profile, staticPage:false, title, canonical, schema:JSON.parse(schema), siteDescription}).replaceAll('<','\\u003c');
+    const config = JSON.stringify({...profile, staticPage:false, title, canonical, schema:JSON.parse(schema), sharing}).replaceAll('<','\\u003c');
     const captured = production
-      ? original.replace(/(<link\b[^>]*rel="canonical"[^>]*href=")[^"]*(")/i, (_, before, after) => before + escapeHtml(canonical) + after)
-        .replace(/(<script\b[^>]*type=")application\/ld\+json(")/gi, '$1application/json$2')
+      ? original.replace(/(<script\b[^>]*type=")application\/ld\+json(")/gi, '$1application/json$2')
       : original;
-    return neutralizeRetiredLinks(captured)
-      .replace(/<title>[^]*?<\/title>/i, '<title>' + escapedTitle + '</title>')
+    return setPageMetadata(neutralizeRetiredLinks(captured), metadata)
       .replace(/<link\b[^>]*>/gi, link => link.replace(/href="([^"]+)"/i, (attribute, href) =>
         Object.hasOwn(iconPaths, href) ? 'href="' + iconPaths[href] + '"' : attribute))
       .replace('<a id="top"></a>', '<a id="top" aria-hidden="true" aria-label="Top of page"></a>')
-      .replace(/(<meta name="description" content=")[^"]*(")/i, '$1' + siteDescription + '$2')
       .replace(/<script\b[^>]*\bsrc=["']https?:\/\/[^>]*>\s*<\/script>/gi, '')
       .replace('</head>', '<script>window.__LEANFORCE__=' + config + ';</script><link rel="stylesheet" href="/__review/polish.css"><script defer src="/__review/client.js"></script></head>');
   }
-  const metadata = `<title>${escapedTitle}</title><meta name="description" content="${siteDescription}"><link rel="canonical" href="${escapeHtml(canonical)}"><meta property="og:title" content="${escapedTitle}"><meta property="og:site_name" content="${brandName}"><meta property="og:description" content="${siteDescription}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta property="og:image" content="${canonicalOrigin}/brand/toronto-cn-tower-hero.webp"><meta name="twitter:card" content="summary_large_image">${tag ? '<meta name="robots" content="' + tag + '">' : ''}<link rel="icon" type="image/png" href="/brand/lf-favicon.png"><script type="application/ld+json" data-lf-schema>${schema}</script><script>window.__LEANFORCE__=${JSON.stringify({...profile, staticPage:Boolean(freshMain), title}).replaceAll('<', '\\u003c')};</script>`;
-  markup = markup.replace(/<title>[^]*?<\/title>|<meta\b[^>]*(?:name="(?:robots|description|twitter:[^"]+)"|property="og:[^"]+")[^>]*>|<link\b[^>]*rel="(?:canonical|icon|shortcut icon|apple-touch-icon)"[^>]*>/gi, '');
+  const pageConfig = `${tag ? '<meta name="robots" content="' + tag + '">' : ''}<link rel="icon" type="image/png" href="/brand/lf-favicon.png"><script type="application/ld+json" data-lf-schema>${schema}</script><script>window.__LEANFORCE__=${JSON.stringify({...profile, staticPage:Boolean(freshMain), title}).replaceAll('<', '\\u003c')};</script>`;
+  markup = setPageMetadata(markup, metadata);
+  markup = markup.replace(/<meta\b[^>]*name="robots"[^>]*>|<link\b[^>]*rel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*>/gi, '');
   markup = markup.replace('<a id="top"></a>', '<a id="top" aria-hidden="true" aria-label="Top of page"></a>');
   if (freshMain) {
     markup = cleanLinks(markup)
@@ -121,5 +150,5 @@ export function render(original, path, status, routes) {
       footer.replace(/<a\b[^>]*href="https:\/\/[^"/]*(?:linkedin\.com|instagram\.com)\/[^"]*"[^>]*>[\s\S]*?<\/a>/gi, ''));
   }
   markup = markup.replace(/<!-- preserved-script-(\d+) -->/g, (_, index) => scripts[index]);
-  return markup.replace('</head>', metadata + '<link rel="stylesheet" href="/__review/polish.css"><script defer src="/__review/client.js"></script></head>');
+  return markup.replace('</head>', pageConfig + '<link rel="stylesheet" href="/__review/polish.css"><script defer src="/__review/client.js"></script></head>');
 }

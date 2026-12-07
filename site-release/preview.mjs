@@ -11,6 +11,7 @@ import { pipeline } from 'node:stream/promises';
 const relative = (name) => new URL(name, import.meta.url);
 const { files } = JSON.parse(await readFile(relative('./snapshot/index.json'), 'utf8'));
 const brandAssets = new Set([
+  'leanforceai-share.jpg',
   'toronto-cn-tower-hero.webp', 'dallas-skyline-hero.webp', 'dubai-skyline-hero.webp', 'riyadh-skyline-hero.webp',
   'lf-wordmark-dark.png', 'lf-wordmark-white.png', 'lf-symbol-white.png', 'lf-favicon.png', 'lf-favicon.ico', 'lf-favicon-16.png', 'lf-favicon-32.png',
   'footer-abyss.webp', 'automation-delivery.webp', ...industryWorkflows.map(workflow => workflow.image),
@@ -138,7 +139,7 @@ export const server = createServer(async (req, res) => {
     const brandAsset = faviconAliases.get(path) ?? path.slice(7);
     if (path.startsWith('/brand/') && brandAssets.has(brandAsset) || faviconAliases.has(path)) {
       const type = brandAsset.endsWith('.ico') ? 'image/x-icon' : brandAsset.endsWith('.png') ? 'image/png'
-        : brandAsset.endsWith('.svg') ? 'image/svg+xml' : 'image/webp';
+        : brandAsset.endsWith('.svg') ? 'image/svg+xml' : brandAsset.endsWith('.jpg') ? 'image/jpeg' : 'image/webp';
       await streamAsset(req, res, relative('./brand/' + brandAsset), type);
       return;
     }
